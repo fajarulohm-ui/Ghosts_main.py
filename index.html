@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grim Requiem</title>
+    <style>
+        /* --- Pengaturan Umum & Background --- */
+        body {
+            margin: 0;
+            height: 100vh;
+            /* Background gelap dengan gradien biru-hitam yang misterius */
+            background: linear-gradient(to bottom, #0c0c1e, #1a1a2e, #16213e);
+            
+            /* Buat posisi gambar di tengah */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden; /* Biar efek glow nggak keluar layar */
+            font-family: 'Courier New', Courier, monospace;
+        }
+
+        .container {
+            position: relative; /* Penting buat posisi efek glow */
+        }
+
+        /* --- Gambar Utama (Grim Reaper) --- */
+        .grim-reaper {
+            width: 400px; /* Atur ukuran gambar */
+            height: auto;
+            
+            /* Biar gambarnya tajam */
+            image-rendering: crisp-edges;
+            cursor: crosshair; /* Ubah cursor jadi silang biar lebih mistis */
+        }
+
+        /* --- Efek Cahaya (Glow) di Belakang Gambar --- */
+        .grim-reaper::before {
+            content: '';
+            position: absolute;
+            /* Posisi pakai variabel dari JavaScript */
+            top: var(--mouse-y, 50%);
+            left: var(--mouse-x, 50%);
+            transform: translate(-50%, -50%);
+            width: 350px; /* Sedikit lebih kecil dari gambar */
+            height: 350px;
+            background: radial-gradient(circle, rgba(0, 150, 255, 0.4) 0%, rgba(0, 150, 255, 0) 70%);
+            border-radius: 50%;
+            z-index: -1; /* Letakkan di belakang gambar */
+            pointer-events: none; /* Biar nggak ganggu mouse event */
+            opacity: 0; /* Awalnya sembunyi */
+            transition: opacity 0.3s ease; /* Animasi muncul/hilang */
+        }
+
+        /* Efek glow muncul kalo mouse di atas gambar */
+        .grim-reaper:hover::before {
+            opacity: 1;
+        }
+
+        /* --- Definisi Animasi --- */
+
+        /* 1. Animasi Muncul (Fade In) */
+        @keyframes fadeIn {
+            from {
+                opacity: 0; /* Awalnya tidak terlihat */
+                transform: translateY(20px); /* Sedikit bergeser ke bawah */
+            }
+            to {
+                opacity: 1; /* Menjadi terlihat penuh */
+                transform: translateY(0); /* Kembali ke posisi semula */
+            }
+        }
+
+        /* 2. Animasi Mengambang (Floating) */
+        @keyframes float {
+            0% {
+                transform: translateY(0px); /* Posisi awal */
+            }
+            50% {
+                transform: translateY(-20px); /* Bergerak ke atas */
+            }
+            100% {
+                transform: translateY(0px); /* Kembali ke posisi awal */
+            }
+        }
+
+        /* 3. Animasi Cahaya (Glow) */
+        @keyframes glow {
+            from {
+                opacity: 0.5; /* Cahaya redup */
+            }
+            to {
+                opacity: 1; /* Cahaya lebih terang */
+            }
+        }
+
+        /* --- Gabungan Animasi untuk Gambar --- */
+        .grim-reaper {
+            /* Animasi muncul pelan-pelan (cuma sekali di awal) */
+            animation: fadeIn 3s ease-in-out forwards,
+                       /* Animasi mengambang naik-turun (terus-menerus) */
+                       float 6s ease-in-out infinite;
+        }
+
+        /* --- Tambahan Estetik: Partikel Debu --- */
+        .dust {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: floatUp 10s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translateY(100vh) scale(0);
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(1.5);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Gambar Grim Reaper ada di dalam div ini -->
+        <img src="https://cdn.pixabay.com/photo/2024/03/01/03/19/grim-reaper-8605530_1280.png" alt="Grim Reaper Playing Violin" class="grim-reaper">
+    </div>
+
+    <script>
+        // --- JavaScript untuk Interaksi Mouse ---
+        const grimReaper = document.querySelector('.grim-reaper');
+
+        // Tambahin event listener kalo mouse gerak di atas gambar
+        grimReaper.addEventListener('mousemove', (e) => {
+            // Ambil posisi mouse relatif terhadap gambar
+            const rect = grimReaper.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            // Update posisi efek glow biar ngikutin mouse
+            grimReaper.style.setProperty('--mouse-x', `${x}px`);
+            grimReaper.style.setProperty('--mouse-y', `${y}px`);
+        });
+
+        // --- JavaScript untuk Bonus Estetik (Partikel Debu) ---
+        function createDustParticle() {
+            const dust = document.createElement('div');
+            dust.classList.add('dust');
+            
+            // Posisi acak di layar
+            dust.style.left = Math.random() * window.innerWidth + 'px';
+            
+            // Durasi animasi acak biar nggak monoton
+            dust.style.animationDuration = (Math.random() * 10 + 10) + 's';
+            
+            // Delay animasi acak
+            dust.style.animationDelay = Math.random() * 5 + 's';
+            
+            document.body.appendChild(dust);
+
+            // Hapus partikel setelah animasi selesai biar nggak numpuk
+            setTimeout(() => {
+                dust.remove();
+            }, 20000);
+        }
+
+        // Bikin partikel debu setiap 300 milidetik
+        setInterval(createDustParticle, 300);
+
+    </script>
+
+</body>
+</html>
